@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-30",
+  "status": "Exploratory extension to previously inspected UK data; not preregistered or a fresh external test",
+  "outcome": "Primary ranking target: at least one of depression, anxiety or SBQ-R indicators positive; joint models retain all three labels",
+  "sample": "1406 complete-outcome UK participants, 865 any-positive, 96 SBQ-R-only",
+  "input_sets": [
+    "3",
+    "6",
+    "9",
+    "38_items",
+    "38_totals"
+  ],
+  "question_counts": {
+    "3": 3,
+    "6": 6,
+    "9": 9,
+    "38_items": 38,
+    "38_totals": 38
+  },
+  "features": "All models share the same training-only selector and preprocessing per fold/input set. Full raw 38 items and three full-scale totals are separate references. No demographics or outcome items enter predictors.",
+  "validation": "Reuse existing 3 repeated 5-fold fit/calibration/test partitions. Item selection separately recomputed inside inner-fit and final-fit samples.",
+  "selection": "All models including our joint models are re-tuned by any-positive high-sensitivity standardized pAUC, roc_auc_score(1-y,-score,max_fpr=.1); any-positive AUROC breaks ties. Grids are bounded, not claimed exhaustive or equal-compute.",
+  "primary_reporting": "All input budgets, capacity 60/80/90% and calibration targets 95/99%; 9-item table is one planned reporting slice, not selection of a winning questionnaire on test data",
+  "burden": "Student cost is actual predictor item count. Teacher burden is unique students on review list. Top K is computed separately within test folds with ceil rounding; ties use stable source order.",
+  "probability": "Fit positive-slope Platt mapping only on reserved calibration students; report raw and calibrated Brier and 10-bin ECE on test. Ranking and decisions use original score to preserve exact threshold ties. Calibration does not establish clinical or future-event probabilities.",
+  "threshold": "Calibration positive-score order statistic with k=floor(alpha*(n_positive+1)), kth score or zero if k=0; observed test sensitivity reported, no guaranteed target attainment claimed",
+  "chains": "Six logistic probabilistic classifier chains, one per order; average exact joint probabilities enumerating all eight states; no actual test labels are inputs",
+  "comparability": "Score selection objective unified. No claim that common linear-based item selection is optimal for every nonlinear model. Algorithm-specific item-selection pipelines not evaluated.",
+  "uncertainty": "Repeat ranges are stability summaries, not confidence intervals. Paired subject bootstrap may summarize fixed prediction/list differences, conditional on fitted models, not full development uncertainty."
+}

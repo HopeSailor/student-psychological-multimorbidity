@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-03",
+  "design": "Retrospective geographic external evaluation in the existing Chinese pilot; not preregistered, not a new prospective cohort",
+  "candidate_family": "nine-question structured joint model (joint_profiles), without tail loss",
+  "selection": "Among the 15 saved UK partitions, choose the best inner-validation high-sensitivity standardized partial AUROC, then AUROC, then lowest repeat/fold. Use each partition's winning hyperparameter configuration. Do not use UK outer-test or Chinese evaluation performance to choose the saved instance.",
+  "selection_boundary": "Inner-validation performance belongs to the inner fitted candidate. The saved final-fit instance uses the same selected hyperparameter but re-estimated items and coefficients. Selection is a development decision, not an unbiased internal performance estimate.",
+  "primary_endpoint": "Any-positive: PHQ-9 >=10, GAD-7 >=10, or the pilot's recorded four-item suicide-related score >=7",
+  "primary_policy": "Saved UK calibration-set 95%-sensitivity threshold, applied to the uncalibrated composite score as in the benchmark",
+  "secondary_policy": "Saved UK 99%-sensitivity threshold; no threshold optimization using China",
+  "secondary_outputs": "Three uncalibrated marginal scores and their saved UK 95%-target label thresholds; coverage of each outcome under the primary unified review list",
+  "probabilities": "Composite probability uses the unchanged UK positive-slope Platt map. Marginal probabilities remain uncalibrated. Calibration regressions in China are diagnostic only and are not used to revise predictions.",
+  "uncertainty": "2000 ordinary participant bootstrap resamples for AUROC, average precision and Brier; Wilson 95% intervals for sensitivity, specificity, PPV, NPV and review proportion; fitted model held constant",
+  "seed": 20261203,
+  "eligibility": "Existing pilot rules: current student, understands simplified Chinese, age >=18; preserve all otherwise eligible records",
+  "measurement": "Map nine predictor items by scale item number, content and response scoring, using published scale definitions and the original UK dataset statement that reverse scoring was implemented. Do not choose coding from prediction performance.",
+  "suicide_endpoint_boundary": "Existing pilot SBQ-R item 4 uses six recorded categories scored 0-5, not the standard seven categories scored 0-6. Preserve prior scoring for comparability and label the external suicide endpoint as the as-administered indicator. Do not claim complete instrument equivalence. No hypothetical missing category is imputed.",
+  "no_refitting": true,
+  "no_ensemble": true,
+  "no_chinese_model_selection": true
+}

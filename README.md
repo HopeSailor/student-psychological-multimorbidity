@@ -1,76 +1,40 @@
-# Student Psychological Multimorbidity
+# Co-occurring Psychological Risk Indicators among University Students
 
-Reproducible analysis code for **Psychological Multimorbidity and Risk
-Stratification among University Students: A Safety-Oriented Machine Learning
-Study**.
+Analysis code for *Co-occurring Psychological Risk Indicators among University Students: Profiles and Safety-Oriented Risk Stratification*. The UK study compares 13 methods at matched question budgets. The Chinese pilot evaluates **one UK-selected nine-question joint model**, with no refitting or threshold changes in China.
 
-The repository contains only the final analysis used in the manuscript. It
-does not contain questionnaire responses, intermediate datasets, fitted model
-objects, generated tables, or figures.
+## Data and access
 
-## Analysis structure
+- **UK:** obtain the original student mental-health workbook from [Figshare, version 2](https://doi.org/10.6084/m9.figshare.24052236.v2). Keep it outside the repository. Preserve the column names, order of records and numerical item codes.
+- **Chinese pilot:** participant-level responses are not public because they contain sensitive mental-health and suicide-related information. Requests for de-identified data should be addressed to the corresponding author, Xiaochen Wang, as identified in the manuscript. Do not request or post records in GitHub issues.
+- This repository distributes source code, run configuration and documentation only. Workbooks, processed data, participant-level scores, fitted parameters and outputs are not distributed. Aggregate results are in the paper and its Supplementary Material.
 
-```text
-src/
-├── data.py                 # public-data download and variable construction
-├── descriptive.py          # manuscript descriptive tables
-├── modeling.py             # single-outcome models and evaluation
-├── multimorbidity/
-│   ├── associations.py      # patterns, burden gradients, and GEE models
-│   └── joint_models.py      # independent and classifier-chain models
-├── pilot_validation.py     # independent Chinese pilot validation
-├── figure_style.py         # shared journal figure style
-├── figures.py              # final main and supplementary figures
-└── run_analysis.py         # complete development-data workflow
+## UK development and benchmarking
+
+Use Python 3.12 and install `pip install -r requirements.txt` in a fresh environment. XGBoost on macOS requires a compatible OpenMP runtime. Run from the repository root:
+
+```sh
+python uk/prepare.py "/path/to/UK_public_workbook.xlsx"
+python uk/benchmark/smoke.py
+python uk/benchmark/run.py --workers 2
+python uk/benchmark/summarize.py
+python uk/benchmark/check.py
 ```
 
-## Reproduce the development analysis
+`prepare.py` applies the three published cut-offs to complete outcome records and reproduces the three repetitions of five-fold partitioning. `uk/selection.py` selects common items on fitting data only. Model families, tuning grids and calibration are in `uk/benchmark/models.py`; the structured joint model is in `uk/joint.py`. Each method uses 3, 6 or 9 selected questions, all 38 items, or three totals derived from the same 38 items. The summary and audit scripts distinguish a unique student on the review list from a positive label correctly classified in a particular domain. For the supporting UK scale-level analyses, use `python -m src.run_analysis` in a fresh checkout.
 
-Python 3.12 was used for the manuscript. From the repository root:
+## Select the model and evaluate the independent pilot
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m src.run_analysis
+```sh
+python pilot/select_model.py
+python pilot/score.py --input "/path/to/authorised_pilot_text_export.xlsx"
+python pilot/evaluate.py
+python pilot/check.py
 ```
 
-The workflow downloads the fixed public Figshare record, verifies its file
-checksums, constructs the prespecified outcomes and feature sets, fits the
-models, and writes the manuscript tables and figures under `outputs/`.
+1. **Select in the UK.** The first command requires only local UK benchmark outputs. It selects the nine-question joint model from the 15 partitions by inner-validation high-sensitivity partial AUROC, then overall AUROC and partition order. It exports the UK imputations, scaling, fitted coefficients, calibration and thresholds to the local-only `pilot/model/model.json`, and checks numerical agreement with the fitted instance. Only load model files that you generated yourself.
+2. **Map the nine items.** The model uses PSS 1, 2, 3, 5, 6; SCI 3, 6; and UCLA 4, 9. The scorer uses the original questionnaire headers and recorded answer options; it reverses PSS 5 and UCLA 9. The Chinese UCLA upper option is “often”; the fourth suicide-related item has six recorded categories (0–5). It is evaluated as administered. The workbook needs the eligibility fields and outcome items to reproduce the published evaluation; the predictor itself takes only the nine scored inputs. See Supplementary Material, Section S2, for the bilingual item mapping.
+3. **Predict and evaluate.** `pilot/predict.py` exposes `predict(frame, model)` without a fitting step. It returns eight profile probabilities, three outcome marginals, a raw composite score and its UK-calibrated probability. Apply the saved composite thresholds to the **raw score**. `evaluate.py` reports the two review policies and evaluates label sensitivity separately from coverage by the composite list. `check.py` replays the original UK model and verifies prediction agreement, discrimination and review counts. `pilot/protocol.json` records the decision rules.
 
-The source dataset is available from Figshare:
-[10.6084/m9.figshare.24052236.v2](https://doi.org/10.6084/m9.figshare.24052236.v2).
+Generated files are **local only**. For an authorised replication use a private, access-controlled working directory. The scripts refuse to replace existing fitted or scored runs; use a fresh working copy for a new run.
 
-## Reproduce the pilot validation
-
-The Chinese pilot questionnaire contains sensitive mental-health and
-suicide-related responses and is not included in this repository. After
-obtaining an authorised copy of the original Wenjuanxing text-export workbook,
-run:
-
-```bash
-python -m src.pilot_validation --input /path/to/questionnaire_export.xlsx
-```
-
-This command applies the frozen low-burden elastic-net models and the
-development-sample thresholds. Generated row-level and aggregate outputs are
-written under `outputs/pilot_validation/` and are excluded from version
-control.
-
-De-identified pilot data may be requested from the corresponding author. Any
-release is subject to institutional review, applicable ethics requirements,
-and a data-use agreement; access is not guaranteed. Requests should describe
-the research purpose, variables required, analysis plan, data-security
-arrangements, and proposed deletion date.
-
-## Data protection
-
-`data/` and `outputs/` are excluded by `.gitignore`. Do not commit raw survey
-exports, IP addresses, timestamps, direct or indirect identifiers, row-level
-scores, or fitted artifacts derived from restricted participant data.
-
-## License
-
-Code is released under the MIT License. The public dataset remains subject to
-the terms specified by its original authors and repository.
+Code: MIT license. UK data remain subject to the terms of their source repository.

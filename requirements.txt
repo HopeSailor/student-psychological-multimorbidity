@@ -7,4 +7,6 @@ PyYAML==6.0.3
 scikit-learn==1.9.0
 scipy==1.18.0
 statsmodels==0.14.6
+catboost==1.2.10
+xgboost==3.4.1
 

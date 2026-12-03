@@ -13,3 +13,18 @@ outputs/
 # Local editor and operating-system files.
 .idea/
 .vscode/
+# Local-only research inputs, prediction files and trained parameters.
+restricted/
+models_restricted/
+pilot/model/
+uk/benchmark/results/
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.joblib
+*.pkl
+*.parquet
+*.npz
+*.zip
+catboost_info/
